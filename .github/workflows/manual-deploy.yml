@@ -1,0 +1,61 @@
+# This is a test
+name: Manual Deployment Workflow
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Select deployment environment
+        required: true
+        type: choice
+        options:
+          - development
+          - staging
+          - production
+
+      deploy:
+        description: Proceed with deployment?
+        required: true
+        type: boolean
+        default: false
+
+jobs:
+  deployment:
+    name: Manual Deployment
+    runs-on: ubuntu-latest
+
+    if: github.ref == 'refs/heads/main' && inputs.deploy
+
+    environment: ${{ inputs.environment }}
+
+    env:
+      DEPLOY_REGION: ${{ vars.DEPLOY_REGION }}
+      DEPLOY_API_KEY: ${{ secrets.DEPLOY_API_KEY }}
+
+    steps:
+      - name: Display workflow information
+        run: |
+          echo "Repository: ${{ github.repository }}"
+          echo "Triggered by: ${{ github.actor }}"
+          echo "Commit: ${{ github.sha }}"
+          echo "Branch: ${{ github.ref }}"
+          echo "Event: ${{ github.event_name }}"
+
+      - name: Display deployment configuration
+        run: |
+          echo "Environment: ${{ inputs.environment }}"
+          echo "Region: $DEPLOY_REGION"
+
+      - name: Check secret availability
+        run: |
+          if [ -n "$DEPLOY_API_KEY" ]; then
+            echo "Deployment credential is configured."
+          else
+            echo "Deployment credential is not configured."
+          fi
+
+      - name: Deployment placeholder
+        run: |
+          echo "Deployment would happen here."
+          echo "This is a demonstration, not an actual deployment."
+
